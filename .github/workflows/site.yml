@@ -1,0 +1,141 @@
+# Builds the password-protected hosted copy of the trade planner and publishes it to GitHub Pages, every hour.
+#
+# Needs three Actions secrets (Settings > Secrets and variables > Actions > New repository secret):
+#   BLIZZARD_CLIENT_ID      the Client ID of your Blizzard API client (same one as in config.json)
+#   BLIZZARD_CLIENT_SECRET  its Client Secret
+#   SITE_PASSWORD           the password you and your partner type to open the site, at least 10 characters
+#                           (all data is encrypted with it)
+# And Settings > Pages > Source: "GitHub Actions".
+# The repository must be public for free GitHub Pages and free Actions minutes.
+# Price history is kept between runs in the Actions cache. When the cache is gone (GitHub drops caches unused
+# for 7 days), the job carries on from the encrypted backup on the live site (d/backup.bin), and the very
+# first time from seed/seed.bin. Both must have been made with the current SITE_PASSWORD.
+
+name: Hosted site
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      ignore_backup:
+        description: 'Start the history from scratch (only after changing SITE_PASSWORD with no cached history)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'shared/**'
+      - '**.md'
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check secrets
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          $missing = @()
+          foreach ($n in 'BLIZZARD_CLIENT_ID', 'BLIZZARD_CLIENT_SECRET', 'SITE_PASSWORD') {
+            if (-not [Environment]::GetEnvironmentVariable($n)) { $missing += $n }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Host "::error::Missing Actions secret(s): $($missing -join ', '). Add them under Settings > Secrets and variables > Actions."
+            exit 1
+          }
+          if ($env:SITE_PASSWORD.Length -lt 10) {
+            Write-Host "::error::The SITE_PASSWORD secret must be at least 10 characters."
+            exit 1
+          }
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/checkout@v4
+
+      - name: Restore price history
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: history-
+
+      - name: Find a history backup (no cached history)
+        id: fallback
+        if: steps.restore.outputs.cache-matched-key == '' && github.event.inputs.ignore_backup != 'true'
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+          $file = ''
+          $dest = Join-Path $env:RUNNER_TEMP 'backup.bin'
+          if ($env:SITE_URL) {
+            $url = $env:SITE_URL.TrimEnd('/') + '/d/backup.bin'
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing
+              if ((Get-Item $dest).Length -gt 0) { $file = $dest; Write-Host "Using the backup from the live site: $url" }
+            }
+            catch {
+              $code = $null
+              if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+              if ($code -eq 404) { Write-Host "The live site has no backup yet ($url)." }
+              else { Write-Host "::warning::Could not download $url : $($_.Exception.Message)" }
+            }
+          }
+          if (-not $file -and (Test-Path 'seed\seed.bin')) {
+            $file = (Resolve-Path 'seed\seed.bin').Path
+            Write-Host "Using seed\seed.bin"
+          }
+          if (-not $file) { Write-Host "::warning::No cached history, no backup on the site and no seed\seed.bin: the history starts empty." }
+          # no BOM: Out-File -Encoding utf8 would write one and spoil the output name
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "restore=$file`n")
+
+      - name: Build page
+        run: .\site\build-site.ps1 -Out _site -Repo '${{ github.repository }}'
+
+      - name: Pull prices and export encrypted data
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          FOREVER_AH_KEEPDAYS: '30'
+          RESTORE_FROM: ${{ steps.fallback.outputs.restore }}
+        run: |
+          if ($env:RESTORE_FROM) { .\site\export.ps1 -Out _site\d -RestoreFrom $env:RESTORE_FROM }
+          else { .\site\export.ps1 -Out _site\d }
+
+      - name: Save price history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: history-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v4

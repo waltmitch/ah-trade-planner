@@ -1,0 +1,10 @@
+config.json
+share.json
+data/
+data-demo/
+_site/
+seed/*.tmp
+# Build leftovers; the shared taken list and the encrypted history seed are the .bin files that belong in the repo.
+*.bin
+!shared/taken.bin
+!seed/seed.bin

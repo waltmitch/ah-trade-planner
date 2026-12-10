@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forever AH Arbitrage</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="demo-banner" class="banner" hidden>
+  DEMO DATA — these prices are simulated. Put your Blizzard API keys in <code>config.json</code> and set <code>"Demo": false</code> to track the real auction houses.
+</div>
+
+<header class="top">
+  <div class="brand">
+    <h1>Forever AH Arbitrage</h1>
+    <span id="scope" class="muted"></span>
+  </div>
+  <div id="house-chips" class="chips"></div>
+  <label class="item-find" title="Type part of an item’s name and pick it (or press Enter) to see its prices and history">
+    <input id="item-find" type="search" list="my-names" placeholder="Find an item" autocomplete="off" aria-label="Find an item">
+  </label>
+  <button id="refresh-btn" class="btn" title="Ask the server to pull a fresh snapshot now">Pull now</button>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="plan">Trade planner</button>
+  <button class="tab" data-tab="gear">My character</button>
+  <button class="tab" data-tab="status">Setup &amp; status</button>
+</nav>
+
+<main>
+  <!-- Trade planner -->
+  <section id="tab-plan" class="panel">
+    <div class="filters plan-inputs">
+      <label>Gold in Stormwind (g) <input id="p-gold-a" type="number" step="0.5" min="0" value="10"></label>
+      <label>Gold in Booty Bay (g) <input id="p-gold-n" type="number" step="0.5" min="0" value="5"></label>
+      <label id="p-horde-wrap" hidden title="Routes through the Horde auction house. Your Horde character can't mail gold to your Alliance characters, so it plans with its own gold.">Horde routes
+        <select id="p-horde"><option value="off">Off</option><option value="on">On</option></select>
+      </label>
+      <label class="horde-only" hidden>Gold on Horde character (g) <input id="p-gold-h" type="number" step="0.5" min="0" value="0"></label>
+      <label title="The least gold each character keeps back, even with no relists due">Minimum to keep on each character (g) <input id="p-reserve" type="number" step="0.25" min="0" value="0.5"></label>
+      <label title="Keeps back the 24h deposits for your listings that run out within this many hours (and any already back in the mailbox), so you can relist them. Set it to about the time until your next session.">Hold back for relists due within (h) <input id="p-relist-h" type="number" step="1" min="0" max="24" value="6"></label>
+      <label class="check" title="Sold-auction gold reaches the mailbox about an hour after the sale. Tick this to plan with what lands in the next hour too."><input id="p-arriving" type="checkbox"> Count sales arriving in the next hour</label>
+      <label>Min ROI % <input id="p-minroi" type="number" step="5" min="0" value="60"></label>
+      <label>Min profit each (s) <input id="p-minprofit" type="number" step="1" min="0" value="10"></label>
+      <label title="Most units of one item per trip">Max per item <input id="p-maxqty" type="number" step="1" min="1" value="5"></label>
+      <label title="Share of your gold the planner may put into experimental picks">Experimental % <input id="p-exp" type="number" step="5" min="0" max="50" value="15"></label>
+    </div>
+    <div id="plan-fresh" class="hint"><p id="plan-age"></p><div id="plan-check"></div></div>
+    <div class="card my-card session" id="session-card">
+      <h2>This session</h2>
+      <p class="muted small">What to do in game, one character at a time, in this order. It follows the plan below, so it changes when new prices or addon data come in.</p>
+      <div id="session"></div>
+    </div>
+    <div id="plan-summary"></div>
+    <div class="card my-card" id="ledger-card">
+      <h2>Characters</h2>
+      <p class="muted small">Gold, mailbox gold and auction listings for every character, from the AltLedger addon (in this project's <code>addon</code> folder).</p>
+      <div id="ledger"></div>
+    </div>
+    <div class="card my-card">
+      <h2>My listings</h2>
+      <p class="muted small">What you have up right now, one row per character, item and price, checked against the latest snapshot. Rows that need you come first; the rest fold under <b>Fine as is</b>. The planner won't buy or list these items on those auction houses, so it never competes with you. <b>Days of stock</b> is how long your copies would take to sell at the item's usual sales rate there.</p>
+      <div id="my-tools" class="my-tools" hidden>
+        <label>Character <select id="my-char" aria-label="Show listings for"></select></label>
+      </div>
+      <details id="my-add-wrap" class="my-add-wrap" open>
+      <summary id="my-add-sum" class="small">Add a listing by hand</summary>
+      <p class="muted small">Click <b>Listed</b> on a planned trade to add it here, or type it in.</p>
+      <div class="my-add">
+        <label class="grow">Item <input id="my-item" list="my-names" placeholder="Start typing a name" autocomplete="off"></label>
+        <label>Where <select id="my-house"><option value="a">Stormwind</option><option value="n">Booty Bay</option><option value="h">Orgrimmar</option></select></label>
+        <label>Qty <input id="my-qty" type="number" min="1" step="1" value="1"></label>
+        <label title="Per item. Examples: 1g 20s, 45s, 1.2 (gold)">Price each <input id="my-price" placeholder="1g 20s"></label>
+        <button class="btn" id="my-add">Add</button>
+        <button class="btn" id="my-clear" title="Remove every listing">Clear all</button>
+        <span id="my-err" class="small" style="color:var(--critical)"></span>
+      </div>
+      </details>
+      <div id="my-list"></div>
+    </div>
+    <div id="plan-tables"></div>
+    <details class="card my-card" id="plan-avoid-card">
+      <summary>Looks good, but skip (<span id="plan-avoid-n">0</span>)</summary>
+      <p class="muted small">Trades you could afford that pass on raw price but fail a safety check. These are the traps.</p>
+      <div id="plan-avoid" class="table-wrap"></div>
+    </details>
+    <details class="card howto">
+      <summary>How the planner decides</summary>
+      <ul class="small">
+        <li><b>This session</b>: the plan as steps, one character at a time. Whoever the other character waits on goes first (the one mailing gold, or the only one buying). Your main is left out unless a character can’t pay its deposits.</li>
+        <li><b>List at</b>: 1 copper under the cheapest listing on the selling side. If that listing is far above the item's normal price (a spike), or nothing is listed, it uses the median lowest price from the last 3 days instead.</li>
+        <li><b>Don’t relist under</b> (the floor): the lowest you should go when relisting, the 20th-percentile lowest price over 3 days (or the list price, if that's lower).</li>
+        <li><b>Buy … max</b>: the cheapest price now, and the most to pay. At the max, about half the profit at the floor price is left.</li>
+        <li><b>Sell chance</b> (point at <b>Makes</b> to see it): units you can expect to sell within 24h. It assumes you're the cheapest and get about 70% of the item's sales. It's cut when sales are lumpy, listings are surging or the price is sliding.</li>
+        <li><b>Makes</b> is the expected profit: sell chance × profit − (1 − sell chance) × deposit. That's the deposit you'd lose if it expires. A trade is ranked on this.</li>
+        <li><b>Kept back</b>: each character keeps whichever is more, your minimum or the 24h deposits for its listings that run out within the relist window (and any already back in the mailbox), so it can relist them. Your main’s listings don’t count.</li>
+        <li><b>Gold</b> from the addon counts what’s on hand, in the mailbox, and sold-auction gold (with its deposit back) that has landed. Tick <b>Count sales arriving in the next hour</b> to plan with what lands soon too.</li>
+        <li><b>Stock</b>: it never buys an item for an auction house where you already have it up. My listings shows how many days your copies would take to sell there, and says <b>don’t buy more</b> past 3 days.</li>
+        <li>Profit includes the AH cut and 30c postage per item. It assumes 24-hour listings and the deposit rates in Setup &amp; status.</li>
+        <li>Skipped on purpose: names shared by two items (you can't tell them apart in game), items without a name, prices falling over 15% in a day, sell prices that are a one-listing spike, and items that rarely sell.</li>
+        <li><b>Experimental</b> picks are hunches from the price history, one unit each, inside the Experimental % budget. Each says what would prove it wrong.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- My character -->
+  <section id="tab-gear" class="panel" hidden>
+    <div class="filters">
+      <label class="grow">Character (full name) <input id="g-name" value="" placeholder="Character name" autocomplete="off"></label>
+      <button class="btn" id="g-load">Load</button>
+      <label title="Which stats count most">Build
+        <select id="g-mode"><option value="cat">Cat (damage)</option><option value="balanced">Cat + bear</option><option value="bear">Bear (tank)</option></select>
+      </label>
+      <label title="Most to spend on one item">Budget per item (g) <input id="g-budget" type="number" step="0.5" min="0" value="7"></label>
+      <label>Shop at
+        <select id="g-where"><option value="a">Stormwind</option><option value="n">Booty Bay</option><option value="both">Both</option></select>
+      </label>
+      <label title="Also show items you can wear this many levels from now">Look ahead (levels) <input id="g-ahead" type="number" step="1" min="0" max="10" value="3"></label>
+    </div>
+    <p id="g-status" class="hint"></p>
+    <div id="g-char"></div>
+    <div class="card my-card">
+      <h2>Best auction house buy for each slot</h2>
+      <p class="muted small">The biggest upgrade over what you wear, within your budget, that you can wear now. Click a row for its price history.</p>
+      <div id="g-best" class="table-wrap"></div>
+    </div>
+    <div class="card my-card">
+      <h2>Dungeon drops for your level</h2>
+      <p class="muted small">Drops that beat your gear, from dungeons around your level. <span class="tag good">prime</span> means a big upgrade from a dungeon you can run now. BoE drops sometimes turn up on the auction house.</p>
+      <div id="g-dun" class="table-wrap"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Every auction house upgrade</h2>
+        <div id="g-ah-note"></div>
+        <div id="g-ah" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <h2>What you're wearing</h2>
+        <div id="g-equipped" class="table-wrap"></div>
+      </div>
+    </div>
+    <details class="card howto">
+      <summary>How upgrades are scored</summary>
+      <ul class="small">
+        <li><b>Cat</b>: Strength 2 (2 attack power), Agility 1.6 (attack power, crit and dodge), Stamina 0.4, attack power 1, 1% crit 16, 1% hit 14.</li>
+        <li><b>Bear</b>: Stamina 1.5, Strength 1.5, Agility 1, armor 0.08 per point, 1% dodge 14, Defense 1.5.</li>
+        <li><b>Cat + bear</b> is the average. Intellect, Spirit, spell power and weapon damage count for nothing: in cat and bear form your weapon's damage isn't used.</li>
+        <li>Weapon procs (“Chance on hit”) aren't scored: they can fire in forms, but how often isn't known.</li>
+        <li>A new ring or trinket replaces your weaker one. A two-hander replaces your main hand and off-hand together.</li>
+        <li>Random-bonus greens (“of the Monkey” and so on) can't be scored, because their stats depend on the suffix. They're listed under the upgrades table so you can check them in game.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- Status -->
+  <section id="tab-status" class="panel" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Fees</h2>
+        <p class="muted small">Used for every profit number. Defaults are the classic AH cuts; adjust if Forever's differ.</p>
+        <label class="row">Faction AH cut % <input id="s-fcut" type="number" step="0.5" min="0" max="50" value="5"></label>
+        <label class="row">Neutral AH cut % <input id="s-ncut" type="number" step="0.5" min="0" max="50" value="15"></label>
+        <h3>Listing deposit</h3>
+        <p class="muted small">You pay a deposit when you list, as a share of what a vendor pays for the item. You get it back when the item sells and lose it if it expires. The planner always uses 24-hour listings, so only the 24h number counts. Rates as measured on WoW Forever (wowfah.com, Dec 2026).</p>
+        <label class="row">Faction deposit % (2h / 8h / 24h) <input id="s-fdep" type="text" value="5 / 20 / 60" style="width:110px"></label>
+        <label class="row">Neutral deposit % (2h / 8h / 24h) <input id="s-ndep" type="text" value="25 / 100 / 300" style="width:110px"></label>
+      </div>
+      <div class="card">
+        <h2>How to run the plan</h2>
+        <ol class="small" id="howto-steps">
+          <li>Your Stormwind alt buys in Stormwind and mails the items to your Booty Bay alt.</li>
+          <li>Your Booty Bay alt lists them for 24 hours in Booty Bay.</li>
+          <li>Your main stays out of trading unless the planner asks it for gold.</li>
+        </ol>
+        <p class="muted small">Who does what comes from <b>Counts toward</b> under Characters on the Trade planner tab.</p>
+      </div>
+    </div>
+    <div class="card share-card" id="share-card">
+      <h2>Share with your partner</h2>
+      <p class="muted small">Your partner's shared copy of this page reads a short list of what you're trading (your listings and this plan's items), so their planner leaves those alone. The list holds item numbers, auction houses and times only, locked with the site password and stored in the repository's <code>shared</code> folder.</p>
+      <label class="row">GitHub repository (owner/name) <input id="sh-repo" class="sh-in" type="text" placeholder="owner/name" autocomplete="off" spellcheck="false"></label>
+      <label class="row">Site password <input id="sh-pw" class="sh-in" type="password" autocomplete="new-password"></label>
+      <label class="row share-auto"><span><input id="sh-auto" class="sh-in" type="checkbox" checked> Share automatically</span></label>
+      <div class="share-btns">
+        <button class="btn" id="sh-save">Save</button>
+        <button class="btn" id="sh-now" title="Send the list now, even when nothing changed or automatic sharing is off">Share now</button>
+      </div>
+      <p id="sh-status" class="small muted" role="status"></p>
+    </div>
+    <div class="card">
+      <h2>Collector status</h2>
+      <div id="status-body"></div>
+      <h3>Log</h3>
+      <pre id="status-log" class="log"></pre>
+    </div>
+  </section>
+</main>
+
+<!-- Item detail -->
+<div id="detail" class="drawer" hidden>
+  <div class="drawer-inner">
+    <button id="detail-close" class="close" aria-label="Close">×</button>
+    <div id="detail-head"></div>
+    <div class="filters compact">
+      <div class="seg" id="d-range">
+        <button data-days="1">24h</button><button data-days="7" class="on">7d</button><button data-days="30">30d</button><button data-days="60">60d</button>
+      </div>
+      <div class="seg" id="d-metric">
+        <button data-m="2" class="on">Market price</button><button data-m="1">Lowest buyout</button><button data-m="3">Median</button>
+      </div>
+    </div>
+    <div id="detail-cards" class="cards3"></div>
+    <h3>Price per unit</h3>
+    <div id="chart-price" class="chart"></div>
+    <h3>Units listed</h3>
+    <div id="chart-qty" class="chart"></div>
+    <h3>Estimated units sold per snapshot</h3>
+    <div id="chart-sold" class="chart"></div>
+    <p class="muted small">Sales are estimated from auctions that disappeared before they could have expired (or were cancelled), so treat them as a liquidity signal, not an exact count.</p>
+  </div>
+</div>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<datalist id="my-names"></datalist>
+<script src="plan.js"></script>
+<script src="ledger.js"></script>
+<script src="gear.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

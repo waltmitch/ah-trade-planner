@@ -1,0 +1,8 @@
+## Interface: 11507, 11508, 11600, 16000, 16001
+## Title: AltLedger
+## Notes: Records every character's gold, auction house listings and mailbox gold so you can total them up.
+## Author: AltLedger contributors
+## Version: 1.1.0
+## SavedVariables: AltLedgerDB
+
+AltLedger.lua

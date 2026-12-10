@@ -1,0 +1,357 @@
+[
+    {
+        "dungeon":  "Wailing Caverns",
+        "items":  [
+                      {
+                          "id":  10410,
+                          "name":  "Leggings of the Fang",
+                          "boss":  "Lord Cobrahn"
+                      },
+                      {
+                          "id":  6449,
+                          "name":  "Glowing Lizardscale Cloak",
+                          "boss":  "Skum"
+                      },
+                      {
+                          "id":  10411,
+                          "name":  "Footpads of the Fang",
+                          "boss":  "Lord Serpentis"
+                      },
+                      {
+                          "id":  10412,
+                          "name":  "Belt of the Fang",
+                          "boss":  "Lady Anacondra"
+                      },
+                      {
+                          "id":  10413,
+                          "name":  "Gloves of the Fang",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  6448,
+                          "name":  "Tail Spike",
+                          "boss":  "Skum"
+                      },
+                      {
+                          "id":  5970,
+                          "name":  "Serpent Gloves",
+                          "boss":  "Lord Serpentis"
+                      },
+                      {
+                          "id":  6473,
+                          "name":  "Armor of the Fang",
+                          "boss":  "Lord Pythas"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "The Deadmines",
+        "items":  [
+                      {
+                          "id":  5193,
+                          "name":  "Cape of the Brotherhood",
+                          "boss":  "Edwin VanCleef"
+                      },
+                      {
+                          "id":  10399,
+                          "name":  "Blackened Defias Armor",
+                          "boss":  "Edwin VanCleef"
+                      },
+                      {
+                          "id":  7230,
+                          "name":  "Smite\u0027s Mighty Hammer",
+                          "boss":  "Mr. Smite"
+                      },
+                      {
+                          "id":  10403,
+                          "name":  "Blackened Defias Belt",
+                          "boss":  "Captain Greenskin"
+                      },
+                      {
+                          "id":  10400,
+                          "name":  "Blackened Defias Leggings",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  10401,
+                          "name":  "Blackened Defias Gloves",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  10402,
+                          "name":  "Blackened Defias Boots",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  5195,
+                          "name":  "Gold-flecked Gloves",
+                          "boss":  "Sneed"
+                      },
+                      {
+                          "id":  5199,
+                          "name":  "Smelting Pants",
+                          "boss":  "Gilnid"
+                      },
+                      {
+                          "id":  5197,
+                          "name":  "Cookie\u0027s Tenderizer",
+                          "boss":  "Cookie"
+                      },
+                      {
+                          "id":  1934,
+                          "name":  "Stonemason Trousers",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  1944,
+                          "name":  "Metalworking Gloves",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  1156,
+                          "name":  "Lavishly Jeweled Ring",
+                          "boss":  "Gilnid"
+                      },
+                      {
+                          "id":  5444,
+                          "name":  "Miner\u0027s Cape",
+                          "boss":  "Miner Johnson (rare)"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Shadowfang Keep",
+        "items":  [
+                      {
+                          "id":  6321,
+                          "name":  "Silverlaine\u0027s Family Seal",
+                          "boss":  "Baron Silverlaine"
+                      },
+                      {
+                          "id":  6340,
+                          "name":  "Fenrus\u0027 Hide",
+                          "boss":  "Fenrus the Devourer"
+                      },
+                      {
+                          "id":  6314,
+                          "name":  "Wolfmaster Cape",
+                          "boss":  "Wolf Master Nandos"
+                      },
+                      {
+                          "id":  3230,
+                          "name":  "Black Wolf Bracers",
+                          "boss":  "Fenrus the Devourer"
+                      },
+                      {
+                          "id":  6323,
+                          "name":  "Baron\u0027s Scepter",
+                          "boss":  "Baron Silverlaine"
+                      },
+                      {
+                          "id":  1489,
+                          "name":  "Gloomshroud Armor",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  1935,
+                          "name":  "Assassin\u0027s Blade",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  1483,
+                          "name":  "Face Smasher",
+                          "boss":  "trash"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Blackfathom Deeps",
+        "items":  [
+                      {
+                          "id":  888,
+                          "name":  "Naga Battle Gloves",
+                          "boss":  "Lady Sarevess"
+                      },
+                      {
+                          "id":  6902,
+                          "name":  "Bands of Serra\u0027kis",
+                          "boss":  "Old Serra\u0027kis"
+                      },
+                      {
+                          "id":  6901,
+                          "name":  "Glowing Thresher Cape",
+                          "boss":  "Old Serra\u0027kis"
+                      },
+                      {
+                          "id":  1491,
+                          "name":  "Ring of Precision",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  3413,
+                          "name":  "Doomspike",
+                          "boss":  "trash"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "The Stockade (Stormwind Stockade)",
+        "items":  [
+                      {
+                          "id":  2941,
+                          "name":  "Prison Shank",
+                          "boss":  "Bruegal Ironknuckle (rare spawn)"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Gnomeregan",
+        "items":  [
+                      {
+                          "id":  9449,
+                          "name":  "Manual Crowd Pummeler",
+                          "boss":  "Crowd Pummeler 9-60"
+                      },
+                      {
+                          "id":  9509,
+                          "name":  "Petrolspill Leggings",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  9455,
+                          "name":  "Emissary Cuffs",
+                          "boss":  "Dark Iron Ambassador"
+                      },
+                      {
+                          "id":  9461,
+                          "name":  "Charged Gear",
+                          "boss":  "Mekgineer Thermaplugg"
+                      },
+                      {
+                          "id":  9450,
+                          "name":  "Gnomebot Operating Boots",
+                          "boss":  "Crowd Pummeler 9-60"
+                      },
+                      {
+                          "id":  9488,
+                          "name":  "Oscillating Power Hammer",
+                          "boss":  "trash"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Razorfen Kraul",
+        "items":  [
+                      {
+                          "id":  6690,
+                          "name":  "Ferine Leggings",
+                          "boss":  "Agathelos the Raging"
+                      },
+                      {
+                          "id":  1978,
+                          "name":  "Wolfclaw Gloves",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  2264,
+                          "name":  "Mantle of Thieves",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  1976,
+                          "name":  "Slaghammer",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  776,
+                          "name":  "Vendetta",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  2039,
+                          "name":  "Plains Ring",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  6691,
+                          "name":  "Swinetusk Shank",
+                          "boss":  "Agathelos the Raging"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Scarlet Monastery: Graveyard and Library",
+        "items":  [
+                      {
+                          "id":  7690,
+                          "name":  "Ebon Vise",
+                          "boss":  "Fallen Champion (Graveyard, rare spawn)"
+                      },
+                      {
+                          "id":  7686,
+                          "name":  "Ironspine\u0027s Eye",
+                          "boss":  "Ironspine (Graveyard, rare spawn)"
+                      },
+                      {
+                          "id":  7687,
+                          "name":  "Ironspine\u0027s Fist",
+                          "boss":  "Ironspine (Graveyard, rare spawn)"
+                      },
+                      {
+                          "id":  7731,
+                          "name":  "Ghostshard Talisman",
+                          "boss":  "Azshir the Sleepless (Graveyard, rare spawn)"
+                      },
+                      {
+                          "id":  7710,
+                          "name":  "Loksey\u0027s Training Stick",
+                          "boss":  "Houndmaster Loksey (Library)"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Scarlet Monastery: Armory and Cathedral",
+        "items":  [
+                      {
+                          "id":  19508,
+                          "name":  "Branded Leather Bracers",
+                          "boss":  "High Inquisitor Fairbanks"
+                      }
+                  ]
+    },
+    {
+        "dungeon":  "Razorfen Downs",
+        "items":  [
+                      {
+                          "id":  10583,
+                          "name":  "Quillward Harness",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  10774,
+                          "name":  "Fleshhide Shoulders",
+                          "boss":  "Glutton"
+                      },
+                      {
+                          "id":  10777,
+                          "name":  "Arachnid Gloves",
+                          "boss":  "Tuten\u0027kash"
+                      },
+                      {
+                          "id":  10776,
+                          "name":  "Silky Spider Cape",
+                          "boss":  "Tuten\u0027kash"
+                      },
+                      {
+                          "id":  10571,
+                          "name":  "Ebony Boneclub",
+                          "boss":  "trash"
+                      },
+                      {
+                          "id":  10582,
+                          "name":  "Briar Tredders",
+                          "boss":  "trash"
+                      }
+                  ]
+    }
+]

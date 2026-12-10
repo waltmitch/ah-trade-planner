@@ -1,0 +1,15 @@
+{
+  "Demo": true,
+  "ClientId": "YOUR_CLIENT_ID",
+  "ClientSecret": "YOUR_CLIENT_SECRET",
+  "Region": "us",
+  "Locale": "en_US",
+  "Ruleset": 2,
+  "AllianceHouse": 111,
+  "HordeHouse": 114,
+  "NeutralHouse": 117,
+  "PollMinutes": 20,
+  "Port": 8787,
+  "FullResDays": 7,
+  "KeepDays": 60
+}
